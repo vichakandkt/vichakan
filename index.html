@@ -50,6 +50,7 @@
       --emerald-100: #D1FAE5;
       --rose-600:    #E11D48;
       --rose-100:    #FFE4E6;
+      --rose-50:     #FFF1F2;
       --white:       #FFFFFF;
       --radius-lg:   20px;
       --radius-md:   14px;
@@ -332,7 +333,7 @@
       border-radius: var(--radius-md);
       background: var(--slate-50);
       border: 1px solid var(--slate-200);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .status-left {
@@ -398,6 +399,40 @@
       color: var(--rose-600);
     }
 
+    /* Diagnostic Error Box */
+    .diag-box {
+      display: none;
+      background: var(--rose-50);
+      border: 1px solid #FECDD3;
+      border-left: 4px solid var(--rose-600);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: #9F1239;
+      word-break: break-word;
+    }
+
+    .diag-box.show {
+      display: block;
+    }
+
+    .diag-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #881337;
+    }
+
+    .diag-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      color: #4C0519;
+    }
+
     /* Form Controls */
     .form-group {
       margin-bottom: 14px;
@@ -456,7 +491,12 @@
       transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
-    .btn:active {
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) {
       transform: translateY(1px);
     }
 
@@ -466,7 +506,7 @@
       box-shadow: 0 8px 18px -6px rgba(29, 78, 216, 0.52);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: linear-gradient(135deg, var(--cobalt-600) 0%, var(--cobalt-700) 100%);
       box-shadow: 0 10px 22px -6px rgba(29, 78, 216, 0.65);
     }
@@ -477,7 +517,7 @@
       box-shadow: 0 8px 18px -6px rgba(217, 119, 6, 0.48);
     }
 
-    .btn-amber:hover {
+    .btn-amber:hover:not(:disabled) {
       background: linear-gradient(135deg, var(--amber-400) 0%, var(--amber-500) 100%);
     }
 
@@ -487,13 +527,9 @@
       border: 1.5px solid var(--slate-300);
     }
 
-    .btn-outline:hover {
+    .btn-outline:hover:not(:disabled) {
       background: var(--slate-50);
       border-color: var(--slate-500);
-    }
-
-    .btn-full {
-      width: 100%;
     }
 
     .btn-row {
@@ -734,6 +770,13 @@
           <span id="statusChip" class="badge-chip wait">รอตรวจสอบ</span>
         </div>
 
+        <!-- Diagnostic Error Detail Box (Visible only on init/runtime error) -->
+        <div id="diagBox" class="diag-box">
+          <strong>รายละเอียดสาเหตุจากระบบ OneSignal:</strong>
+          <div id="diagMsg">-</div>
+          <div id="diagUrl" class="diag-code"></div>
+        </div>
+
         <!-- Bound User Info -->
         <div id="profileBox" class="profile-box" style="display:none;">
           <div class="row"><span class="k">รหัสผู้ใช้งาน (External ID)</span><span class="v" id="dispUid">-</span></div>
@@ -868,6 +911,8 @@
     };
 
     let osInstance = null;
+    let osReady = false;
+    let osInitError = "";
 
     // 1. Live Thai Date & Time (Asia/Bangkok, Arabic Numerals)
     function updateThaiClock() {
@@ -899,16 +944,36 @@
     }
     checkIosStandalone();
 
-    // 3. Toast helper
+    // 3. Toast & Diagnostic Helpers
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4500);
     }
 
-    // 4. Load saved profile or URL query params (?uid=...&role=...&group=...&name=...)
+    function showDiagnostic(errText) {
+      const box = document.getElementById("diagBox");
+      if (!errText) {
+        box.classList.remove("show");
+        return;
+      }
+      document.getElementById("diagMsg").textContent = errText;
+      document.getElementById("diagUrl").textContent = "URL ปัจจุบัน: " + window.location.href;
+      box.classList.add("show");
+    }
+
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error(label + " ใช้เวลานานเกินกำหนด กรุณารีเฟรชหน้าเว็บแล้วลองใหม่")), ms)
+        )
+      ]);
+    }
+
+    // 4. Load saved profile or URL query params
     function loadInitialForm() {
       const params = new URLSearchParams(window.location.search);
       const savedRaw = localStorage.getItem(STORAGE_KEY);
@@ -967,6 +1032,11 @@
         chip.classList.add("block");
         chip.textContent = "ไม่รองรับ";
         text.textContent = detailText || "เบราว์เซอร์นี้ยังไม่รองรับ Web Push (หากใช้ iPhone ให้เพิ่มลงหน้าจอโฮมก่อน)";
+      } else if (state === "error") {
+        dot.classList.add("error");
+        chip.classList.add("block");
+        chip.textContent = "เชื่อมต่อไม่สำเร็จ";
+        text.textContent = detailText || "ไม่สามารถเชื่อมต่อ OneSignal ได้ กรุณาตรวจสอบข้อความด้านล่าง";
       } else {
         dot.classList.add("warn");
         chip.classList.add("wait");
@@ -990,27 +1060,36 @@
           updateStatusUI("blocked");
         } else if (permission && isOptedIn) {
           updateStatusUI("subscribed", "อุปกรณ์นี้เปิดรับ Pop-up แจ้งเตือนเรียบร้อยแล้ว");
+          showDiagnostic("");
         } else {
           updateStatusUI("waiting");
+          showDiagnostic("");
         }
       } catch (err) {
         console.error("Status check error:", err);
-        updateStatusUI("waiting");
+        updateStatusUI("error", "ตรวจสอบสถานะไม่สำเร็จ");
+        showDiagnostic(err.message || String(err));
       }
     }
 
-    // 5. Initialize OneSignal v16 for GitHub Pages subfolder (/vichakan/)
+    // Check if opened directly from local file instead of HTTPS GitHub Pages
+    if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") {
+      updateStatusUI("error", "ต้องเปิดผ่านลิงก์ HTTPS ของ GitHub Pages เท่านั้น");
+      showDiagnostic("กรุณาเปิดผ่านลิงก์ https://vichakandkt.github.io/vichakan/ (ไม่รองรับการเปิดไฟล์จากเครื่องโดยตรง)");
+    }
+
+    // 5. Initialize OneSignal v16 (Typical Site: uses Service Worker Path & Scope from Dashboard)
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-      osInstance = OneSignal;
       try {
         await OneSignal.init({
-          appId: ONESIGNAL_APP_ID,
-          serviceWorkerPath: "vichakan/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "/vichakan/" },
-          notifyButton: { enable: false }
+          appId: ONESIGNAL_APP_ID
         });
 
+        osInstance = OneSignal;
+        osReady = true;
+        osInitError = "";
+        showDiagnostic("");
         syncOneSignalStatus(OneSignal);
 
         OneSignal.Notifications.addEventListener("permissionChange", () => {
@@ -1021,7 +1100,11 @@
         });
       } catch (err) {
         console.error("OneSignal init error:", err);
-        updateStatusUI("waiting", "โหลดสคริปต์ไม่สมบูรณ์ กรุณารีเฟรชหน้าเว็บหรือตรวจสอบการตั้งค่า Path");
+        osInstance = null;
+        osReady = false;
+        osInitError = (err && err.message) ? err.message : String(err);
+        updateStatusUI("error", "โหลดสคริปต์ OneSignal ไม่สำเร็จ กรุณาดูรายละเอียดด้านล่าง");
+        showDiagnostic(osInitError);
       }
     });
 
@@ -1038,8 +1121,10 @@
         return;
       }
 
-      if (!osInstance) {
-        showToast("ระบบแจ้งเตือนกำลังเชื่อมต่อ กรุณารอสักครู่แล้วลองใหม่อีกครั้ง");
+      if (!osReady || !osInstance) {
+        showToast(osInitError
+          ? "ยังไม่สามารถบันทึกได้ เนื่องจากระบบ OneSignal เชื่อมต่อไม่สำเร็จ (ดูรายละเอียดกรอบสีแดง)"
+          : "ระบบแจ้งเตือนกำลังเชื่อมต่อ กรุณารอสักครู่แล้วกดลองใหม่อีกครั้ง");
         return;
       }
 
@@ -1056,16 +1141,16 @@
 
         // Request permission if not granted yet
         if (!osInstance.Notifications.permission) {
-          await osInstance.Notifications.requestPermission();
+          await withTimeout(osInstance.Notifications.requestPermission(), 20000, "การขอสิทธิ์แจ้งเตือน");
         }
 
         // Ensure opted in
         if (osInstance.Notifications.permission && !osInstance.User.PushSubscription.optedIn) {
-          await osInstance.User.PushSubscription.optIn();
+          await withTimeout(osInstance.User.PushSubscription.optIn(), 15000, "การเปิดรับการแจ้งเตือน");
         }
 
         // Bind External ID for individual push notifications
-        await osInstance.login(uid);
+        await withTimeout(osInstance.login(uid), 15000, "การผูกรหัสประจำตัว");
 
         // Bind Tags for group/role push notifications
         const tags = {
@@ -1073,7 +1158,7 @@
           group_detail: group || "general",
           display_name: name || uid
         };
-        await osInstance.User.addTags(tags);
+        await withTimeout(osInstance.User.addTags(tags), 15000, "การบันทึกกลุ่มผู้ใช้งาน");
 
         const profile = { uid, role, group, name };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
@@ -1083,11 +1168,13 @@
         if (osInstance.Notifications.permission) {
           showToast(`ผูกบัญชีรหัส ${uid} และเปิดรับแจ้งเตือนเรียบร้อยแล้ว`);
         } else {
-          showToast("บันทึกข้อมูลแล้ว แต่ยังไม่ได้กดอนุญาตแจ้งเตือนบนเบราว์เซอร์");
+          showToast("บันทึกข้อมูลแล้ว แต่ยังไม่ได้กดอนุญาต (Allow) แจ้งเตือนบนเบราว์เซอร์");
         }
       } catch (err) {
         console.error("Register error:", err);
-        showToast("เกิดข้อผิดพลาดในการบันทึก: " + (err.message || err));
+        const msg = (err && err.message) ? err.message : String(err);
+        showDiagnostic(msg);
+        showToast("เกิดข้อผิดพลาด: " + msg);
       } finally {
         btn.disabled = false;
         btn.innerHTML = `
@@ -1103,7 +1190,7 @@
     async function handleLogout() {
       if (!confirm("ต้องการยกเลิกการผูกบัญชีรหัสประจำตัวบนอุปกรณ์นี้ใช่หรือไม่?")) return;
       try {
-        if (osInstance) {
+        if (osReady && osInstance) {
           await osInstance.logout();
         }
         localStorage.removeItem(STORAGE_KEY);
