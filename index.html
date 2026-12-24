@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ศูนย์แจ้งเตือนระบบงานวิชาการ | โรงเรียนดอกคำใต้วิทยาคม</title>
+
+  <!-- PWA & iOS Web Push Support -->
+  <link rel="manifest" href="/vichakan/manifest.json" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="วิชาการ ด.ว." />
+  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1B65lDlSPJAPL_cqt3HOgXOlXa5vZHEpX=w400" />
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1B65lDlSPJAPL_cqt3HOgXOlXa5vZHEpX=w400" />
+
+  <!-- Google Fonts: Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- OneSignal Web SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+  <style>
+    :root {
+      --cobalt-950: #0B193D;
+      --cobalt-900: #132866;
+      --cobalt-800: #1E3A8A;
+      --cobalt-700: #1D4ED8;
+      --cobalt-600: #2563EB;
+      --cobalt-100: #DBEAFE;
+      --cobalt-50:  #EFF6FF;
+
+      --amber-600:  #D97706;
+      --amber-500:  #F59E0B;
+      --amber-400:  #FBBF24;
+      --amber-100:  #FEF3C7;
+      --amber-50:   #FFFBEB;
+
+      --slate-900:  #0F172A;
+      --slate-700:  #334155;
+      --slate-500:  #64748B;
+      --slate-300:  #CBD5E1;
+      --slate-200:  #E2E8F0;
+      --slate-100:  #F1F5F9;
+      --slate-50:   #F8FAFC;
+
+      --emerald-600: #059669;
+      --emerald-100: #D1FAE5;
+      --rose-600:    #E11D48;
+      --rose-100:    #FFE4E6;
+      --white:       #FFFFFF;
+      --radius-lg:   20px;
+      --radius-md:   14px;
+      --radius-sm:   10px;
+      --shadow-card: 0 18px 40px -15px rgba(11, 25, 61, 0.16);
+      --shadow-soft: 0 6px 18px -6px rgba(11, 25, 61, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hero Banner with Background Image + Cobalt Overlay */
+    .hero {
+      position: relative;
+      background-color: var(--cobalt-950);
+      background-image:
+        linear-gradient(135deg, rgba(11, 25, 61, 0.92) 0%, rgba(29, 78, 216, 0.85) 62%, rgba(217, 119, 6, 0.42) 100%),
+        url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      color: var(--white);
+      padding: 28px 20px 88px;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.9rem;
+    }
+
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 500;
+      color: #F8FAFC;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--amber-100);
+      font-weight: 500;
+    }
+
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    /* Floating School Logo: NO frame, NO circle, NO background */
+    .school-logo {
+      width: 92px;
+      height: 92px;
+      object-fit: contain;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+    }
+
+    .hero-titles h1 {
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.28;
+      margin-bottom: 6px;
+    }
+
+    .hero-titles p {
+      font-size: 1rem;
+      color: rgba(241, 245, 249, 0.92);
+      font-weight: 400;
+    }
+
+    .accent-bar {
+      width: 68px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber-400), var(--amber-600));
+      margin-top: 12px;
+    }
+
+    /* Main Layout */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: -58px auto 40px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 3;
+      flex: 1;
+    }
+
+    /* iOS Notice Banner */
+    .ios-banner {
+      display: none;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1px solid #F59E0B;
+      border-left: 5px solid var(--amber-600);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-soft);
+      color: #78350F;
+    }
+
+    .ios-banner.show {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .ios-banner h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #92400E;
+    }
+
+    .ios-banner p {
+      font-size: 0.92rem;
+    }
+
+    /* Quick Action Card for Apps Script */
+    .portal-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 100%);
+      border: 1px solid var(--cobalt-100);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .portal-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .icon-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-badge.cobalt {
+      background: linear-gradient(135deg, var(--cobalt-100), #E0E7FF);
+    }
+
+    .icon-badge.amber {
+      background: linear-gradient(135deg, var(--amber-100), #FDE68A);
+    }
+
+    .portal-info h2 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--cobalt-950);
+      margin-bottom: 2px;
+    }
+
+    .portal-info p {
+      font-size: 0.94rem;
+      color: var(--slate-700);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-brand {
+        flex-direction: column;
+        text-align: center;
+      }
+      .accent-bar {
+        margin: 12px auto 0;
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .card-header h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--cobalt-950);
+    }
+
+    .card-header span.sub {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--slate-500);
+      font-weight: 400;
+    }
+
+    /* Status Box */
+    .status-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      margin-bottom: 18px;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--slate-300);
+      flex-shrink: 0;
+    }
+
+    .status-dot.active {
+      background: var(--emerald-600);
+      box-shadow: 0 0 0 5px rgba(5, 150, 105, 0.18);
+    }
+
+    .status-dot.warn {
+      background: var(--amber-500);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    }
+
+    .status-dot.error {
+      background: var(--rose-600);
+      box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.18);
+    }
+
+    .status-label {
+      font-size: 0.85rem;
+      color: var(--slate-500);
+    }
+
+    .status-value {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .badge-chip {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-chip.ok {
+      background: var(--emerald-100);
+      color: var(--emerald-600);
+    }
+
+    .badge-chip.wait {
+      background: var(--amber-100);
+      color: var(--amber-600);
+    }
+
+    .badge-chip.block {
+      background: var(--rose-100);
+      color: var(--rose-600);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    .form-group label .req {
+      color: var(--rose-600);
+    }
+
+    .form-control {
+      width: 100%;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.98rem;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-900);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--cobalt-600);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cobalt-700) 0%, var(--cobalt-800) 100%);
+      color: var(--white);
+      box-shadow: 0 8px 18px -6px rgba(29, 78, 216, 0.52);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--cobalt-600) 0%, var(--cobalt-700) 100%);
+      box-shadow: 0 10px 22px -6px rgba(29, 78, 216, 0.65);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber-500) 0%, var(--amber-600) 100%);
+      color: var(--white);
+      box-shadow: 0 8px 18px -6px rgba(217, 119, 6, 0.48);
+    }
+
+    .btn-amber:hover {
+      background: linear-gradient(135deg, var(--amber-400) 0%, var(--amber-500) 100%);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--slate-700);
+      border: 1.5px solid var(--slate-300);
+    }
+
+    .btn-outline:hover {
+      background: var(--slate-50);
+      border-color: var(--slate-500);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Registered Profile Summary */
+    .profile-box {
+      background: var(--cobalt-50);
+      border: 1px solid var(--cobalt-100);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .profile-box .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(29, 78, 216, 0.18);
+    }
+
+    .profile-box .row:last-child {
+      border-bottom: none;
+    }
+
+    .profile-box .k {
+      color: var(--slate-500);
+    }
+
+    .profile-box .v {
+      font-weight: 700;
+      color: var(--cobalt-900);
+      text-align: right;
+      word-break: break-all;
+    }
+
+    /* Guide Steps */
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--cobalt-700);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num.amber {
+      background: var(--amber-500);
+    }
+
+    .step-item h4 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 2px;
+    }
+
+    .step-item p {
+      font-size: 0.87rem;
+      color: var(--slate-700);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      left: 22px;
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--cobalt-950);
+      color: var(--white);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 38px rgba(11, 25, 61, 0.35);
+      border-left: 5px solid var(--amber-400);
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 18px 20px 28px;
+      color: var(--slate-500);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="top-bar">
+        <div class="org-pill">
+          <!-- Modern Duotone Shield Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="#FBBF24" fill-opacity="0.28" stroke="#FBBF24" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 12.2L11 14.2L15.5 9.7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>กลุ่มบริหารงานวิชาการ • สพม.พะเยา</span>
+        </div>
+        <div class="clock-pill" id="thaiClock">กำลังโหลดวันและเวลา...</div>
+      </div>
+
+      <div class="hero-brand">
+        <!-- Floating School Emblem (No frame/circle/background) -->
+        <img
+          src="https://drive.google.com/thumbnail?id=1B65lDlSPJAPL_cqt3HOgXOlXa5vZHEpX&sz=w400"
+          onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1B65lDlSPJAPL_cqt3HOgXOlXa5vZHEpX=w400';"
+          alt="ตราโรงเรียนดอกคำใต้วิทยาคม"
+          class="school-logo"
+        />
+        <div class="hero-titles">
+          <h1>ศูนย์แจ้งเตือนและบริการระบบงานวิชาการ</h1>
+          <p>โรงเรียนดอกคำใต้วิทยาคม สังกัดสำนักงานเขตพื้นที่การศึกษามัธยมศึกษาพะเยา</p>
+          <div class="accent-bar"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- iOS Standalone Notice -->
+    <div id="iosBanner" class="ios-banner">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:2px;">
+        <rect x="6" y="2" width="12" height="20" rx="2.5" fill="#F59E0B" fill-opacity="0.24" stroke="#D97706" stroke-width="1.8"/>
+        <circle cx="12" cy="18.5" r="1" fill="#D97706"/>
+        <path d="M12 7V12M12 7L9.5 9.5M12 7L14.5 9.5" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h3>สำหรับผู้ใช้งาน iPhone / iPad (iOS 16.4 ขึ้นไป)</h3>
+        <p>กรุณาเปิดหน้านี้ด้วย <strong>Safari</strong> แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่าง แล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong> จากนั้นเปิดแอปจากไอคอนบนหน้าจอโฮม จึงจะสามารถรับการแจ้งเตือน Pop-up ได้ครับ</p>
+      </div>
+    </div>
+
+    <!-- Direct Access Card to Google Apps Script -->
+    <section class="portal-card">
+      <div class="portal-info">
+        <div class="icon-badge cobalt">
+          <!-- Modern Duotone Launch Icon -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="3" fill="#2563EB" fill-opacity="0.18" stroke="#1D4ED8" stroke-width="1.8"/>
+            <path d="M3 9H21" stroke="#1D4ED8" stroke-width="1.8"/>
+            <path d="M10 14.5L14 14.5M14 14.5L12.2 12.7M14 14.5L12.2 16.3" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2>เข้าสู่ระบบงานวิชาการออนไลน์</h2>
+          <p>เชื่อมต่อตรงไปยังเว็บแอปพลิเคชันกลุ่มบริหารงานวิชาการ (Google Apps Script)</p>
+        </div>
+      </div>
+      <a
+        href="https://script.google.com/macros/s/AKfycbx6CREaAVPOBLk8970PlmXSJFVqkHMGGs1H3q2zAPUS20g2c8PE4UjsylH6cLxxZ_KJNA/exec"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-amber"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M14 5H19V10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 5L10 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 14V18C19 19.1 18.1 20 17 20H6C4.9 20 4 19.1 4 18V7C4 5.9 4.9 5 6 5H10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        เปิดใช้งานระบบงานวิชาการ
+      </a>
+    </section>
+
+    <div class="grid">
+      <!-- Left Column: Notification & User Binding Form -->
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-badge amber" style="width:44px;height:44px;border-radius:12px;">
+            <!-- Modern Duotone Bell Icon -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M18 8.5C18 5.46 15.31 3 12 3C8.69 3 6 5.46 6 8.5C6 13.5 4 15.5 4 15.5H20C20 15.5 18 13.5 18 8.5Z" fill="#F59E0B" fill-opacity="0.26" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M10 19C10.45 20.17 11.17 20.8 12 20.8C12.83 20.8 13.55 20.17 14 19" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3>ลงทะเบียนรับแจ้งเตือน (Pop-up)</h3>
+            <span class="sub">ผูกสิทธิ์อุปกรณ์เพื่อรับแจ้งเตือนแบบแยกกลุ่มและเจาะจงรายบุคคล</span>
+          </div>
+        </div>
+
+        <!-- Live Permission Status -->
+        <div class="status-box">
+          <div class="status-left">
+            <span id="statusDot" class="status-dot warn"></span>
+            <div>
+              <div class="status-label">สถานะการแจ้งเตือนบนอุปกรณ์นี้</div>
+              <div id="statusText" class="status-value">กำลังตรวจสอบการเชื่อมต่อ OneSignal...</div>
+            </div>
+          </div>
+          <span id="statusChip" class="badge-chip wait">รอตรวจสอบ</span>
+        </div>
+
+        <!-- Bound User Info -->
+        <div id="profileBox" class="profile-box" style="display:none;">
+          <div class="row"><span class="k">รหัสผู้ใช้งาน (External ID)</span><span class="v" id="dispUid">-</span></div>
+          <div class="row"><span class="k">กลุ่มผู้ใช้งาน</span><span class="v" id="dispRole">-</span></div>
+          <div class="row"><span class="k">หน่วยงาน / ระดับชั้น</span><span class="v" id="dispGroup">-</span></div>
+          <div class="row"><span class="k">ชื่อ-สกุล</span><span class="v" id="dispName">-</span></div>
+        </div>
+
+        <form id="notifyForm" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="userRole">กลุ่มผู้ใช้งาน <span class="req">*</span></label>
+            <select id="userRole" class="form-control" required>
+              <option value="">-- เลือกกลุ่มผู้ใช้งาน --</option>
+              <option value="admin">ผู้ดูแลระบบ / กลุ่มบริหารงานวิชาการ (admin)</option>
+              <option value="executive">ผู้บริหารสถานศึกษา (executive)</option>
+              <option value="teacher">ครูผู้สอน / ครูที่ปรึกษา (teacher)</option>
+              <option value="student">นักเรียน (student)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="userId">รหัสประจำตัวผู้ใช้งาน (ใช้รับแจ้งเตือนรายบุคคล) <span class="req">*</span></label>
+            <input
+              type="text"
+              id="userId"
+              class="form-control"
+              placeholder="เช่น T001, ADMIN01 หรือรหัสนักเรียน 5 หลัก (ห้ามเว้นวรรค)"
+              autocomplete="off"
+              required
+            />
+            <div class="hint">กรอกรหัสให้ตรงกับข้อมูลใน Google Sheets เพื่อให้ระบบส่ง Pop-up ถึงคุณโดยตรง</div>
+          </div>
+
+          <div class="form-group">
+            <label for="userGroup">กลุ่มสาระฯ / ระดับชั้น (ไม่บังคับ)</label>
+            <input
+              type="text"
+              id="userGroup"
+              class="form-control"
+              placeholder="เช่น คณิตศาสตร์, ม.5/1 หรือ วิชาการ"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="userName">ชื่อ-สกุล (ไม่บังคับ)</label>
+            <input
+              type="text"
+              id="userName"
+              class="form-control"
+              placeholder="เช่น นายสมชาย ใจดี"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" id="btnSubmit" class="btn btn-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              บันทึกและเปิดรับแจ้งเตือน
+            </button>
+            <button type="button" id="btnUnbind" class="btn btn-outline" onclick="handleLogout()" style="display:none;">
+              ยกเลิกการผูกบัญชี
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Quick Setup Guide -->
+      <aside class="card">
+        <div class="card-header">
+          <div class="icon-badge cobalt" style="width:44px;height:44px;border-radius:12px;">
+            <!-- Modern Duotone Info Icon -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" fill="#2563EB" fill-opacity="0.18" stroke="#1D4ED8" stroke-width="1.8"/>
+              <path d="M12 11V16" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="7.8" r="1.1" fill="#D97706"/>
+            </svg>
+          </div>
+          <div>
+            <h3>ขั้นตอนเปิดรับแจ้งเตือน</h3>
+            <span class="sub">ตั้งค่าครั้งเดียว รองรับทั้งมือถือและคอมพิวเตอร์</span>
+          </div>
+        </div>
+
+        <ul class="step-list">
+          <li class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <h4>เลือกกลุ่มและกรอกรหัสประจำตัว</h4>
+              <p>เลือกกลุ่มผู้ใช้งานและระบุรหัสให้ตรงกับระบบฐานข้อมูลโรงเรียน เพื่อรับทั้งประกาศกลุ่มและข้อความรายบุคคล</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-num amber">2</div>
+            <div>
+              <h4>กดอนุญาต (Allow) บนหน้าต่างเบราว์เซอร์</h4>
+              <p>เมื่อกดปุ่ม <strong>บันทึกและเปิดรับแจ้งเตือน</strong> ให้กด <strong>อนุญาต (Allow)</strong> เมื่อเบราว์เซอร์สอบถามสิทธิ์</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <h4>ใช้งานได้ทันทีแม้ปิดหน้าเว็บ</h4>
+              <p>เมื่อมีรายการใหม่จาก Google Apps Script ระบบจะส่ง Pop-up เด้งขึ้นหน้าจอมือถือพร้อมลิงก์เปิดงานทันที</p>
+            </div>
+          </li>
+        </ul>
+
+        <div style="margin-top:16px;padding:12px 14px;background:var(--amber-50);border:1px solid var(--amber-100);border-radius:10px;font-size:0.84rem;color:#92400E;">
+          <strong>ข้อแนะนำ:</strong> กรุณาเปิดด้วยเบราว์เซอร์โหมดปกติ (Chrome / Edge / Safari) หลีกเลี่ยงโหมดไม่ระบุตัวตน (Incognito) และการเปิดผ่านเว็บเบราว์เซอร์ภายในแอป LINE
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © 2569 กลุ่มบริหารงานวิชาการ โรงเรียนดอกคำใต้วิทยาคม สพม.พะเยา
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ONESIGNAL_APP_ID = "dc1ad42a-15c5-4a37-8c53-822028a1710e";
+    const STORAGE_KEY = "dkw_academic_notify_profile";
+    const ROLE_LABELS = {
+      admin: "ผู้ดูแลระบบ / ฝ่ายวิชาการ",
+      executive: "ผู้บริหารสถานศึกษา",
+      teacher: "ครูผู้สอน / ครูที่ปรึกษา",
+      student: "นักเรียน"
+    };
+
+    let osInstance = null;
+
+    // 1. Live Thai Date & Time (Asia/Bangkok, Arabic Numerals)
+    function updateThaiClock() {
+      const months = [
+        "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+        "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+      ];
+      const now = new Date();
+      const bkk = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+      const day = bkk.getDate();
+      const month = months[bkk.getMonth()];
+      const year = bkk.getFullYear() + 543;
+      const hh = String(bkk.getHours()).padStart(2, "0");
+      const mm = String(bkk.getMinutes()).padStart(2, "0");
+      document.getElementById("thaiClock").textContent =
+        `วันที่ ${day} ${month} ${year} เวลา ${hh}:${mm} น.`;
+    }
+    updateThaiClock();
+    setInterval(updateThaiClock, 15000);
+
+    // 2. Detect iOS Safari (not yet installed to Home Screen)
+    function checkIosStandalone() {
+      const ua = window.navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isIOS && !isStandalone) {
+        document.getElementById("iosBanner").classList.add("show");
+      }
+    }
+    checkIosStandalone();
+
+    // 3. Toast helper
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+    }
+
+    // 4. Load saved profile or URL query params (?uid=...&role=...&group=...&name=...)
+    function loadInitialForm() {
+      const params = new URLSearchParams(window.location.search);
+      const savedRaw = localStorage.getItem(STORAGE_KEY);
+      const saved = savedRaw ? JSON.parse(savedRaw) : {};
+
+      const uid = params.get("uid") || saved.uid || "";
+      const role = params.get("role") || saved.role || "";
+      const group = params.get("group") || saved.group || "";
+      const name = params.get("name") || saved.name || "";
+
+      if (uid) document.getElementById("userId").value = uid;
+      if (role) document.getElementById("userRole").value = role;
+      if (group) document.getElementById("userGroup").value = group;
+      if (name) document.getElementById("userName").value = name;
+
+      if (saved.uid) {
+        renderProfileSummary(saved);
+      }
+    }
+
+    function renderProfileSummary(data) {
+      const box = document.getElementById("profileBox");
+      const btnUnbind = document.getElementById("btnUnbind");
+      if (!data || !data.uid) {
+        box.style.display = "none";
+        btnUnbind.style.display = "none";
+        return;
+      }
+      document.getElementById("dispUid").textContent = data.uid;
+      document.getElementById("dispRole").textContent = ROLE_LABELS[data.role] || data.role || "-";
+      document.getElementById("dispGroup").textContent = data.group || "-";
+      document.getElementById("dispName").textContent = data.name || "-";
+      box.style.display = "block";
+      btnUnbind.style.display = "inline-flex";
+    }
+
+    function updateStatusUI(state, detailText) {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      const chip = document.getElementById("statusChip");
+      dot.className = "status-dot";
+      chip.className = "badge-chip";
+
+      if (state === "subscribed") {
+        dot.classList.add("active");
+        chip.classList.add("ok");
+        chip.textContent = "พร้อมรับแจ้งเตือน";
+        text.textContent = detailText || "อุปกรณ์นี้เชื่อมต่อการแจ้งเตือนแล้ว";
+      } else if (state === "blocked") {
+        dot.classList.add("error");
+        chip.classList.add("block");
+        chip.textContent = "ถูกบล็อก";
+        text.textContent = detailText || "เบราว์เซอร์บล็อกการแจ้งเตือน กรุณาปลดบล็อกที่การตั้งค่าเว็บไซต์";
+      } else if (state === "unsupported") {
+        dot.classList.add("error");
+        chip.classList.add("block");
+        chip.textContent = "ไม่รองรับ";
+        text.textContent = detailText || "เบราว์เซอร์นี้ยังไม่รองรับ Web Push (หากใช้ iPhone ให้เพิ่มลงหน้าจอโฮมก่อน)";
+      } else {
+        dot.classList.add("warn");
+        chip.classList.add("wait");
+        chip.textContent = "ยังไม่เปิดใช้งาน";
+        text.textContent = detailText || "กรอกข้อมูลด้านล่างแล้วกดบันทึกเพื่อเปิดรับแจ้งเตือน";
+      }
+    }
+
+    function syncOneSignalStatus(OneSignal) {
+      try {
+        const supported = OneSignal.Notifications.isPushSupported();
+        if (!supported) {
+          updateStatusUI("unsupported");
+          return;
+        }
+        const permission = OneSignal.Notifications.permission;
+        const nativePerm = ("Notification" in window) ? Notification.permission : "default";
+        const isOptedIn = OneSignal.User.PushSubscription.optedIn;
+
+        if (nativePerm === "denied") {
+          updateStatusUI("blocked");
+        } else if (permission && isOptedIn) {
+          updateStatusUI("subscribed", "อุปกรณ์นี้เปิดรับ Pop-up แจ้งเตือนเรียบร้อยแล้ว");
+        } else {
+          updateStatusUI("waiting");
+        }
+      } catch (err) {
+        console.error("Status check error:", err);
+        updateStatusUI("waiting");
+      }
+    }
+
+    // 5. Initialize OneSignal v16 for GitHub Pages subfolder (/vichakan/)
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      osInstance = OneSignal;
+      try {
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          serviceWorkerPath: "vichakan/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "/vichakan/" },
+          notifyButton: { enable: false }
+        });
+
+        syncOneSignalStatus(OneSignal);
+
+        OneSignal.Notifications.addEventListener("permissionChange", () => {
+          syncOneSignalStatus(OneSignal);
+        });
+        OneSignal.User.PushSubscription.addEventListener("change", () => {
+          syncOneSignalStatus(OneSignal);
+        });
+      } catch (err) {
+        console.error("OneSignal init error:", err);
+        updateStatusUI("waiting", "โหลดสคริปต์ไม่สมบูรณ์ กรุณารีเฟรชหน้าเว็บหรือตรวจสอบการตั้งค่า Path");
+      }
+    });
+
+    // 6. Register / Bind External ID & Group Tags
+    async function handleRegister(e) {
+      e.preventDefault();
+      const role = document.getElementById("userRole").value.trim();
+      const uid = document.getElementById("userId").value.trim().replace(/\s+/g, "");
+      const group = document.getElementById("userGroup").value.trim();
+      const name = document.getElementById("userName").value.trim();
+
+      if (!role || !uid) {
+        showToast("กรุณาเลือกกลุ่มผู้ใช้งานและกรอกรหัสประจำตัวให้ครบถ้วน");
+        return;
+      }
+
+      if (!osInstance) {
+        showToast("ระบบแจ้งเตือนกำลังเชื่อมต่อ กรุณารอสักครู่แล้วลองใหม่อีกครั้ง");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.textContent = "กำลังเชื่อมต่อและบันทึก...";
+
+      try {
+        if (!osInstance.Notifications.isPushSupported()) {
+          updateStatusUI("unsupported");
+          showToast("เบราว์เซอร์นี้ไม่รองรับ Web Push (หากใช้ iPhone/iPad กรุณาเพิ่มลงหน้าจอโฮมก่อน)");
+          return;
+        }
+
+        // Request permission if not granted yet
+        if (!osInstance.Notifications.permission) {
+          await osInstance.Notifications.requestPermission();
+        }
+
+        // Ensure opted in
+        if (osInstance.Notifications.permission && !osInstance.User.PushSubscription.optedIn) {
+          await osInstance.User.PushSubscription.optIn();
+        }
+
+        // Bind External ID for individual push notifications
+        await osInstance.login(uid);
+
+        // Bind Tags for group/role push notifications
+        const tags = {
+          role: role,
+          group_detail: group || "general",
+          display_name: name || uid
+        };
+        await osInstance.User.addTags(tags);
+
+        const profile = { uid, role, group, name };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+        renderProfileSummary(profile);
+        syncOneSignalStatus(osInstance);
+
+        if (osInstance.Notifications.permission) {
+          showToast(`ผูกบัญชีรหัส ${uid} และเปิดรับแจ้งเตือนเรียบร้อยแล้ว`);
+        } else {
+          showToast("บันทึกข้อมูลแล้ว แต่ยังไม่ได้กดอนุญาตแจ้งเตือนบนเบราว์เซอร์");
+        }
+      } catch (err) {
+        console.error("Register error:", err);
+        showToast("เกิดข้อผิดพลาดในการบันทึก: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          บันทึกและเปิดรับแจ้งเตือน
+        `;
+      }
+    }
+
+    // 7. Unbind External ID
+    async function handleLogout() {
+      if (!confirm("ต้องการยกเลิกการผูกบัญชีรหัสประจำตัวบนอุปกรณ์นี้ใช่หรือไม่?")) return;
+      try {
+        if (osInstance) {
+          await osInstance.logout();
+        }
+        localStorage.removeItem(STORAGE_KEY);
+        renderProfileSummary(null);
+        showToast("ยกเลิกการผูกบัญชีบนอุปกรณ์นี้เรียบร้อยแล้ว");
+      } catch (err) {
+        console.error("Logout error:", err);
+        showToast("ไม่สามารถยกเลิกการผูกบัญชีได้: " + (err.message || err));
+      }
+    }
+
+    loadInitialForm();
+  </script>
+</body>
+</html>
