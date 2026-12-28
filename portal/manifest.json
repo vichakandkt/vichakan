@@ -1,13 +1,16 @@
 {
+  "id": "/vichakan/portal/",
   "name": "กลุ่มบริหารวิชาการ โรงเรียนดอกคำใต้วิทยาคม",
   "short_name": "วิชาการ ด.ว.",
   "description": "เว็บไซต์พอร์ทัลกลาง กลุ่มบริหารวิชาการ โรงเรียนดอกคำใต้วิทยาคม สพม.พะเยา",
   "start_url": "/vichakan/portal/index.html",
   "scope": "/vichakan/portal/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#F8FAFC",
   "theme_color": "#1E3A5F",
   "lang": "th",
+  "categories": ["education", "utilities"],
   "icons": [
     {
       "src": "https://lh3.googleusercontent.com/d/1B65lDlSPJAPL_cqt3HOgXOlXa5vZHEpX=w192",
