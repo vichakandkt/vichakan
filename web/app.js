@@ -205,9 +205,12 @@
 
   const quickCard = (l, i) => {
     const soon = isSoon(l.link);
+    const iconHtml = l.img
+      ? `<span class="ic ic-3d"><img src="${esc(l.img)}" alt="" width="64" height="64"></span>`
+      : `<span class="ic">${ic(l.icon)}</span>`;
     return `
     <a class="quick-card ${COLORS[i % COLORS.length]} ${soon ? "is-soon" : ""} reveal" href="${soon ? "javascript:void(0)" : esc(l.link)}"${soon ? ' data-soon="1"' : linkAttrs(l.link)}>
-      <span class="ic">${ic(l.icon)}</span><strong>${esc(l.name)}</strong>${l.desc ? `<small>${esc(l.desc)}</small>` : ""}
+      ${iconHtml}<strong>${esc(l.name)}</strong>${l.desc ? `<small>${esc(l.desc)}</small>` : ""}
       ${soon ? `<span class="soon-pill">เร็ว ๆ นี้</span>` : `<span class="arrow">${ic("arrow-up-right")}</span>`}
     </a>`;
   };
@@ -274,10 +277,10 @@
     const feature = DB.news.find((n) => n.pin) || DB.news[0];
     const rest = DB.news.filter((n) => n !== feature).slice(0, 4);
     const quick = [
-      { name: "สำหรับนักเรียน", desc: "ตารางเรียน ผลการเรียน คำร้อง", link: "#/students", icon: "student" },
-      { name: "สำหรับครู", desc: "ตารางสอน แบบฟอร์ม คู่มือ", link: "#/teachers", icon: "teacher" },
-      { name: "ปฏิทินวิชาการ", desc: "กำหนดการสำคัญตลอดภาคเรียน", link: "#/calendar", icon: "calendar" },
-      { name: "ดาวน์โหลดเอกสาร", desc: "แบบฟอร์มและระเบียบต่าง ๆ", link: "#/downloads", icon: "download" }
+      { name: "สำหรับนักเรียน", desc: "ตารางเรียน ผลการเรียน คำร้อง", link: "#/students", icon: "student", img: "assets/icons/student.png" },
+      { name: "สำหรับครู", desc: "ตารางสอน แบบฟอร์ม คู่มือ", link: "#/teachers", icon: "teacher", img: "assets/icons/teacher.png" },
+      { name: "ปฏิทินวิชาการ", desc: "กำหนดการสำคัญตลอดภาคเรียน", link: "#/calendar", icon: "calendar", img: "assets/icons/calendar.png" },
+      { name: "ดาวน์โหลดเอกสาร", desc: "แบบฟอร์มและระเบียบต่าง ๆ", link: "#/downloads", icon: "download", img: "assets/icons/download.png" }
     ];
     return `
     <section class="hero">
@@ -312,7 +315,7 @@
       ${sectionHead("โครงสร้างงาน", "งานในกลุ่มบริหารวิชาการ", ["ดูโครงสร้าง", "#/about#structure"])}
       <div class="works-grid">${WORKS.map((w) => `
         <a class="work-card reveal" href="#/work/${w.slug}">
-          <span class="ic" style="background:${w.color}">${ic(w.icon)}</span>
+          <span class="ic ic-3d-work" style="--wc:${w.color}"><img src="assets/icons/${w.slug}.png" alt="" width="68" height="68" loading="lazy"></span>
           <h3>${esc(w.name)}</h3><p>${esc(w.summary)}</p>
           <span class="link-more">รายละเอียด ${ic("arrow")}</span>
         </a>`).join("")}</div>
@@ -334,7 +337,7 @@
           ${idx > 0 ? '<div class="org-line"></div>' : ""}
           <div class="org-node ${tierCls[Math.min(idx, 2)]}">
             ${l.img ? `<img class="org-av" src="${esc(l.img)}" alt="${esc(l.name)}">` : ""}
-            <div><strong>${esc(l.role || l.pos)}</strong><small>${esc(l.name)}</small></div>
+            <div><strong>${esc(l.name)}</strong><small>${esc(l.role || l.pos)}</small></div>
           </div>`).join("")
       : `<div class="org-node top"><div><strong>หัวหน้ากลุ่มบริหารวิชาการ</strong></div></div>`;
 
@@ -509,6 +512,7 @@
       const fb = String(st["Facebook"]).trim();
       const fbUrl = safeUrl(fb);
       if (fbUrl) rows.push(["facebook", "Facebook", `<a href="${esc(fbUrl)}" target="_blank" rel="noopener">เพจ Facebook โรงเรียนดอกคำใต้วิทยาคม</a>`]);
+      else if (/^[a-zA-Z0-9._-]+$/.test(fb)) rows.push(["facebook", "Facebook", `<a href="https://www.facebook.com/${encodeURIComponent(fb)}" target="_blank" rel="noopener">fb.com/${esc(fb)}</a>`]);
       else rows.push(["facebook", "Facebook", `<a href="https://www.facebook.com/search/top?q=${encodeURIComponent(fb)}" target="_blank" rel="noopener">${esc(fb)}</a>`]);
     }
     if (st["เวลาทำการ"]) rows.push(["clock", "เวลาทำการ", esc(st["เวลาทำการ"])]);
