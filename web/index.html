@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กลุ่มบริหารวิชาการ | โรงเรียนดอกคำใต้วิทยาคม</title>
+  <meta name="description" content="เว็บไซต์กลุ่มบริหารวิชาการ โรงเรียนดอกคำใต้วิทยาคม ข่าวประชาสัมพันธ์ ปฏิทินวิชาการ เอกสารดาวน์โหลด บริการนักเรียนและครู">
+  <meta name="theme-color" content="#3b0f6b">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
+
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span id="topbar-contact"></span>
+      <span class="topbar-right">
+        <a href="https://www.dkt.ac.th" target="_blank" rel="noopener" id="link-school">เว็บไซต์โรงเรียน</a>
+        <a href="#/contact">ติดต่อเรา</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#/" class="brand" id="brand-link" aria-label="หน้าแรก">
+        <img src="assets/logo-256.png" alt="ตราโรงเรียนดอกคำใต้วิทยาคม" width="52" height="64">
+        <span class="brand-text">
+          <strong>กลุ่มบริหารวิชาการ</strong>
+          <small>โรงเรียนดอกคำใต้วิทยาคม</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="เมนูหลัก">
+        <ul>
+          <li><a href="#/" data-route="home">หน้าแรก</a></li>
+          <li class="has-sub">
+            <button type="button" class="sub-toggle" id="nav-about" aria-expanded="false">เกี่ยวกับเรา<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <ul class="submenu">
+              <li><a href="#/about">วิสัยทัศน์ / พันธกิจ</a></li>
+              <li><a href="#/about#structure">โครงสร้างกลุ่มบริหารวิชาการ</a></li>
+              <li><a href="#/staff">ทำเนียบบุคลากร</a></li>
+            </ul>
+          </li>
+          <li class="has-sub">
+            <button type="button" class="sub-toggle" id="nav-works" aria-expanded="false">งานในกลุ่ม<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <ul class="submenu" id="submenu-works"></ul>
+          </li>
+          <li><a href="#/students" data-route="students">นักเรียน</a></li>
+          <li><a href="#/teachers" data-route="teachers">ครู</a></li>
+          <li><a href="#/news" data-route="news">ข่าวประกาศ</a></li>
+          <li><a href="#/downloads" data-route="downloads">ดาวน์โหลด</a></li>
+          <li><a href="#/contact" data-route="contact">ติดต่อ</a></li>
+        </ul>
+      </nav>
+
+      <button class="menu-btn" id="menu-btn" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demo-banner" hidden>
+    <div class="container">โหมดตัวอย่าง: เว็บยังไม่ได้เชื่อมกับ Google Sheets ข้อมูลที่เห็นเป็นข้อมูลตัวอย่าง</div>
+  </div>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/logo-256.png" alt="" width="64" height="80">
+        <div>
+          <strong>กลุ่มบริหารวิชาการ</strong>
+          <span>โรงเรียนดอกคำใต้วิทยาคม</span>
+          <p id="footer-address"></p>
+        </div>
+      </div>
+      <div>
+        <h3>งานในกลุ่ม</h3>
+        <ul id="footer-works"></ul>
+      </div>
+      <div>
+        <h3>บริการ</h3>
+        <ul>
+          <li><a href="#/students">สำหรับนักเรียน</a></li>
+          <li><a href="#/teachers">สำหรับครู</a></li>
+          <li><a href="#/calendar">ปฏิทินวิชาการ</a></li>
+          <li><a href="#/downloads">ดาวน์โหลดเอกสาร</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>ติดต่อ</h3>
+        <ul id="footer-contact"></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">© <span id="year"></span> กลุ่มบริหารวิชาการ โรงเรียนดอกคำใต้วิทยาคม</div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" aria-label="กลับขึ้นด้านบน"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
+
+  <script src="config.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
